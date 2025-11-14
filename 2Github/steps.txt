@@ -1,0 +1,133 @@
+Below is a **very clean, simple, step-by-step Git + GitHub demo** using your exact example.
+
+---
+
+# ✅ **Git & GitHub Example: init → branch → edit → merge → commit → push**
+
+Assume you created a file:
+
+### `test.js`
+
+```js
+console.log("t1");
+```
+
+---
+
+# 1️⃣ Initialize Git
+
+```bash
+git init
+```
+
+---
+
+# 2️⃣ Add the initial file & commit
+
+```bash
+git add test.js
+git commit -m "Initial commit with t1"
+```
+
+---
+
+# 3️⃣ Create a new branch called **b1**
+
+```bash
+git branch b1
+```
+
+---
+
+# 4️⃣ Switch (checkout) to branch **b1**
+
+```bash
+git checkout b1
+```
+
+---
+
+# 5️⃣ Edit the file and add a new line:
+
+### Updated `test.js`
+
+```js
+console.log("t1");
+console.log("t2");
+```
+
+---
+
+# 6️⃣ Add and commit the change on branch **b1**
+
+```bash
+git add test.js
+git commit -m "Added t2"
+```
+
+---
+
+# 7️⃣ Switch back to **main**
+
+```bash
+git checkout main
+```
+
+---
+
+# 8️⃣ Merge branch **b1** into **main**
+
+```bash
+git merge b1
+```
+
+---
+
+# 9️⃣ (Optional) Commit the merge if Git asks for a message
+
+If merge commits automatically, skip this.
+If not, do:
+
+```bash
+git commit -m "Merged branch b1 into main"
+```
+
+---
+
+# 🔟 Push to GitHub
+
+### First add the remote:
+
+```bash
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+```
+
+### Push the main branch
+
+```bash
+git push -u origin main
+```
+
+---
+
+# 🎉 Done!
+
+You have successfully demonstrated:
+
+✔ `git init`
+✔ `git add`
+✔ `git commit`
+✔ `git branch`
+✔ `git checkout`
+✔ Editing file
+✔ `git merge`
+✔ `git push`
+
+---
+
+If you want, I can prepare:
+
+📌 A diagram of this workflow
+📌 A Git cheat sheet
+📌 The same example using VS Code GUI
+Just tell me!

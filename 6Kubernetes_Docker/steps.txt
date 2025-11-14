@@ -1,0 +1,149 @@
+# 🚀 **1. Prerequisites**
+
+You need:
+
+✔ kubectl installed
+✔ A running Kubernetes cluster (Minikube OR Docker Desktop’s built-in K8s)
+✔ Your Docker image pushed to DockerHub
+Example:
+
+```
+yourdockerhubusername/backend-project:latest
+```
+
+If you want, I can help you set this up too.
+
+---
+
+# 📌 **2. Create deployment.yaml**
+
+Create a file named **deployment.yaml**:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend-container
+        image: yourdockerhubusername/backend-project:latest
+        ports:
+        - containerPort: 3000
+```
+
+Replace **yourdockerhubusername/backend-project:latest** with your actual image.
+
+---
+
+# 🌐 **3. Create service.yaml**
+
+This exposes your app so you can access it.
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  type: NodePort
+  selector:
+    app: backend
+  ports:
+  - port: 3000        # Service port
+    targetPort: 3000  # Container port
+    nodePort: 30080   # External access on worker node
+```
+
+NodePort range is 30000–32767 → we use **30080**.
+
+---
+
+# 🚀 **4. Apply the YAML files**
+
+Run:
+
+```bash
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+```
+
+---
+
+# 📦 **5. Check Pods**
+
+Pods are created from the Deployment:
+
+```bash
+kubectl get pods
+```
+
+You should see something like:
+
+```
+NAME                                  READY   STATUS    RESTARTS   AGE
+backend-deployment-7fbbdc8c4c-abc12   1/1     Running   0          20s
+backend-deployment-7fbbdc8c4c-def34   1/1     Running   0          20s
+```
+
+---
+
+# 🌐 **6. Check Services**
+
+```bash
+kubectl get svc
+```
+
+Output example:
+
+```
+NAME              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
+backend-service   NodePort    10.96.134.89   <none>        3000:30080/TCP   20s
+```
+
+This means:
+
+* Service is available inside cluster at **port 3000**
+* Exposed externally on your node at **port 30080**
+
+---
+
+# 🧪 **7. Access the web app**
+
+### Minikube:
+
+```bash
+minikube ip
+```
+
+Then open:
+
+```
+http://MINIKUBE_IP:30080
+```
+
+### Docker Desktop Kubernetes:
+
+Use:
+
+```
+http://localhost:30080
+```
+
+---
+
+# 🧹 **8. Cleanup (Optional)**
+
+```bash
+kubectl delete -f deployment.yaml
+kubectl delete -f service.yaml
+```

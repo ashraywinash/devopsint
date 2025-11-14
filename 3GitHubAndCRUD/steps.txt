@@ -1,0 +1,89 @@
+---
+
+## 1️⃣ Initialize Git
+
+Go to your project folder:
+
+```bash
+cd student-crud-app
+git init
+```
+
+---
+
+## 2️⃣ Add initial files and commit
+
+```bash
+git add .
+git commit -m "Initial commit - CRUD app setup"
+```
+
+---
+
+## 3️⃣ Create a new branch
+
+```bash
+git branch feature-update
+```
+
+---
+
+## 4️⃣ Switch to the new branch
+
+```bash
+git checkout feature-update
+```
+
+---
+
+## 5️⃣ Make some changes
+
+For example, update `server.js`:
+
+```js
+// Added a new sample student on startup
+students.push({ id: 3, name: "Charlie", age: 23 });
+```
+
+---
+
+## 6️⃣ Add and commit changes on the branch
+
+```bash
+git add server.js
+git commit -m "Added default student Charlie on startup"
+```
+
+---
+
+## 7️⃣ Switch back to main
+
+```bash
+git checkout main
+```
+
+---
+
+## 8️⃣ Merge the branch into main
+
+```bash
+git merge feature-update
+```
+
+---
+
+## 9️⃣ Add remote GitHub repository
+
+```bash
+git remote add origin https://github.com/YOUR-USERNAME/student-crud-app.git
+```
+
+---
+
+## 🔟 Push main branch to GitHub
+
+```bash
+git push -u origin main
+```
+
+---

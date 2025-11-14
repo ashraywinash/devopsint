@@ -1,0 +1,184 @@
+# ✅ Step-by-step — Create a Jenkins Pipeline job, point it to your GitHub repo, and run the pipeline
+
+I'll walk you through everything from creating the GitHub repo (if you don't already have it) to creating the Jenkins **Pipeline job**, wiring credentials (if needed), running a build, and where to see build results. Steps are practical and copy-paste friendly.
+
+
+to install jenkins on docker : docker run -p 8080:8080 -p 50000:50000 jenkins/jenkins:lts
+
+
+> Assumptions:
+> • Jenkins is already running and you can access the UI (e.g. `http://localhost:8080`).
+> • You have the sample Node.js project (the `app.js`, `app.test.js`, `package.json`, and `Jenkinsfile`) committed locally. (I have already created this at https://github.com/ashraywinash/jenkinstest.git)
+> • You have a GitHub account.
+
+
+---
+
+## 2) Confirm your Jenkinsfile is in the repo root
+
+Use the Jenkinsfile we prepared (place it in repo root). Example minimal Jenkinsfile for this project:
+
+## 3) Create a new Pipeline job in Jenkins
+
+1. Open Jenkins in your browser.
+2. Click **New Item** (or **+**).
+3. Enter a name like `simple-jenkins-app-pipeline`.
+4. Select **Pipeline** and click **OK**.
+
+---
+
+## 4) Configure the Pipeline to use your GitHub repository (Pipeline script from SCM)
+
+In the job config page:
+
+1. Scroll to **Pipeline** section.
+2. Choose **Pipeline script from SCM**.
+3. Set **SCM** → **Git**.
+4. **Repository URL**: paste the HTTPS URL, e.g.
+   `https://github.com/YOUR_USERNAME/simple-jenkins-app.git`
+5. **Branch Specifier**: keep `*/main` (or `*/master` if you use master).
+6. If your repo is public, you can leave credentials blank. If private, add credentials (next step).
+7. Under **Script Path** leave as `Jenkinsfile` (default).
+8. Click **Save**.
+
+---
+
+## 5) (If repo is private) — Add GitHub credentials to Jenkins
+
+If the repo is private you must give Jenkins permission to clone it.
+
+**Add credentials:**
+
+1. In Jenkins top menu go to **Credentials → System → Global credentials (unrestricted)** → **Add Credentials**.
+2. For GitHub with HTTPS you can use:
+
+   * **Username with password** (username + personal access token as password) — or
+   * **Secret text** (better: GitHub personal access token) and use it with username `oauth2` or your GitHub user.
+3. Give it an ID (e.g. `github-token`) and save.
+
+**Use credentials in job:**
+
+* In the job config where you set the repo URL, pick the credentials you created from the **Credentials** dropdown.
+
+---
+
+## 6) (Optional but recommended) — Configure webhooks for automatic builds
+
+To trigger Jenkins on every push:
+
+1. In GitHub repo → **Settings → Webhooks → Add webhook**.
+2. **Payload URL**: `http://<jenkins-host>/github-webhook/` (if Jenkins has GitHub webhook plugin).
+3. Content type: `application/json`.
+4. Choose **Just the push event**.
+5. Save.
+
+Alternatively: you can enable **Build when a change is pushed to GitHub** in job config (requires GitHub plugin) or use polling.
+
+---
+
+## 7) Run the pipeline (manually first)
+
+1. In the job page, click **Build Now**.
+2. Jenkins will create a build entry in **Build History** (left sidebar).
+3. Click the running build (the build number), then click **Console Output** to watch logs live.
+
+Useful commands shown in console will include git clone, `npm install`, `npm test`, etc.
+
+---
+
+## 8) Where to find build results and test output
+
+* **Build History** (left) — shows past builds, color-coded (blue/green = success, red = failure).
+* Click a build → **Console Output** — raw logs from each stage (good for debugging).
+* If you installed **Pipeline: Stage View** plugin, you’ll see stage progress and timing in **Stage View** or in the Blue Ocean UI.
+* To present test results in Jenkins UI you can generate JUnit-format test reports and publish them (see optional step 9).
+
+---
+
+## 9) (Optional) Show Jest test results in Jenkins (JUnit format)
+
+Jest does not output JUnit XML by default. To show test results in Jenkins Test Report UI, do this:
+
+1. Add `jest-junit` to your project:
+
+```bash
+npm install --save-dev jest-junit
+```
+
+2. Update `package.json` to produce JUnit XML:
+
+```json
+"scripts": {
+  "test": "jest --ci --reporters=default --reporters=jest-junit"
+},
+"jest-junit": {
+  "outputDirectory": "test-results",
+  "outputName": "junit.xml"
+}
+```
+
+3. In your Jenkinsfile, after `npm test` add a step to archive the test results using the `junit` step:
+
+```groovy
+stage('Run Tests') {
+  steps {
+    sh 'npm test'
+    junit 'test-results/junit.xml'
+  }
+}
+```
+
+Now, after the build finishes, Jenkins will display a **Test Result** trend and detailed test reports.
+
+---
+
+## 10) (Optional) Use Blue Ocean for a nicer pipeline view
+
+Install **Blue Ocean** plugin (Manage Jenkins → Manage Plugins → Available → search “Blue Ocean”), then open **Open Blue Ocean** in Jenkins to see a modern pipeline UI with stage visualization.
+
+---
+
+## 11) Troubleshooting tips
+
+* **Clone fails** → check repo URL and credentials.
+* **npm install fails** → ensure Node is available on the Jenkins agent (or run inside Docker). If using Docker agent, use `agent { docker { image 'node:18' } }` in Jenkinsfile.
+* **Tests fail** → check console output for stack trace; run `npm test` locally to reproduce.
+* **Permissions** when publishing test reports → ensure Jenkins user can read test result XML files.
+
+---
+
+## 12) Example: Full Jenkinsfile with test publishing and Docker agent
+
+If you want Jenkins to run inside a Node Docker image (no need to install Node on Jenkins host) and publish test results:
+
+```groovy
+pipeline {
+  agent {
+    docker { image 'node:18' }
+  }
+
+  stages {
+    stage('Clone') {
+      steps { git 'https://github.com/YOUR_USERNAME/simple-jenkins-app.git' }
+    }
+
+    stage('Install') {
+      steps { sh 'npm install' }
+    }
+
+    stage('Test') {
+      steps {
+        sh 'npm test'
+        junit 'test-results/junit.xml'   // requires jest-junit to produce this file
+      }
+    }
+  }
+
+  post {
+    success { echo 'Build SUCCESS' }
+    failure { echo 'Build FAILED' }
+  }
+}
+```
+
+---

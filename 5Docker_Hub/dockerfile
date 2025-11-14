@@ -1,0 +1,20 @@
+# 1. Base image
+FROM node:18
+
+# 2. Set working directory
+WORKDIR /app
+
+# 3. Copy package.json first
+COPY package*.json ./
+
+# 4. Install dependencies
+RUN npm install
+
+# 5. Copy the rest of the backend code
+COPY . .
+
+# 6. Expose the backend port
+EXPOSE 3000
+
+# 7. Start the backend
+CMD ["node", "server.js"]

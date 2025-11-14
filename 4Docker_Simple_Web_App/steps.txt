@@ -1,0 +1,165 @@
+# **Step 1: Create a Project Folder**
+
+```bash
+mkdir simple-webapp
+cd simple-webapp
+```
+
+---
+
+# **Step 2: Create a Simple Web App**
+
+Create a file named **app.js**:
+
+```javascript
+const http = require('http');
+const port = 3000;
+
+const server = http.createServer((req, res) => {
+  res.end('Hello from Docker container!');
+});
+
+server.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+});
+```
+
+---
+
+# **Step 3: Create a package.json**
+
+```bash
+npm init -y
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+---
+
+# **Step 4: Create a Dockerfile**
+
+Create a file named **Dockerfile**:
+
+```dockerfile
+# Base image
+FROM node:18
+
+# Set working directory
+WORKDIR /app
+
+# Copy package.json first
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy the rest of the app
+COPY . .
+
+# Expose app port
+EXPOSE 3000
+
+# Start app
+CMD ["node", "app.js"]
+```
+
+---
+
+# **Step 5: Build the Docker Image**
+
+Run:  docker build -t simple-webapp .
+
+
+Check that the image was created: docker images
+
+
+---
+
+# **Step 6: Run the Container With Port Mapping**
+
+Run the container mapping **host port 8080 → container port 3000**:
+
+```bash
+docker run -d -p 8080:3000 --name webapp-container simple-webapp
+```
+
+Explanation:
+
+* `-d` → detached mode
+* `-p hostPort:containerPort`
+* `--name` → gives the container a friendly name
+
+---
+
+# **Step 7: Verify the Container Is Running**
+
+```bash
+docker ps
+```
+
+You should see something like:
+
+| CONTAINER ID | IMAGE         | PORTS                  | NAMES            |
+| ------------ | ------------- | ---------------------- | ---------------- |
+| 7abc12345def | simple-webapp | 0.0.0.0:8080->3000/tcp | webapp-container |
+
+---
+
+# **Step 8: Test the Web App**
+
+Open a browser or use curl:
+
+* **Browser:**
+  [http://localhost:8080](http://localhost:8080)
+
+* **CLI:**
+
+  ```bash
+  curl http://localhost:8080
+  ```
+
+You should see:
+
+```
+Hello from Docker container!
+```
+
+---
+
+# **Step 9: Stop and Remove the Container**
+
+Stop the container:
+
+```bash
+docker stop webapp-container
+```
+
+Remove it:
+
+```bash
+docker rm webapp-container
+```
+
+(Optional) Remove image:
+
+```bash
+docker rmi simple-webapp
+```
+
+---
+
+# 🎉 **You’ve completed the Docker lab activity!**
+
+You've learned how to:
+✔ Create a simple Node.js web application
+✔ Write a Dockerfile
+✔ Build and tag a Docker image
+✔ Run a container with port mapping
+✔ Verify containers using `docker ps`
+✔ Access the running app in a browser
+
+If you'd like, I can provide a **Python**, **Go**, or **static HTML** version of the same lab.

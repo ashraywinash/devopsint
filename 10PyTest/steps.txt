@@ -1,0 +1,6 @@
+
+1) just write all the code in all the given files
+
+Install dependencies Using : pip install -r requirements.txt
+
+2) just type pytest in terminal

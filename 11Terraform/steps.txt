@@ -1,0 +1,179 @@
+Below is a **very simple, clear explanation** of how the local Docker-based Terraform setup works, step by step.
+
+---
+
+# 🐳 **Using Terraform to Provision a Local Docker Container**
+
+We’ll use Terraform to pull an image (Nginx) and start a Docker container on your machine.
+
+---
+
+# ✅ **Step 1 — Install Requirements**
+
+You need:
+
+1. **Terraform** installed
+2. **Docker Desktop** (or Docker Engine) running
+
+That's it.
+
+---
+
+# ✅ **Step 2 — Create a Project Folder**
+
+```bash
+mkdir terraform-docker-demo
+cd terraform-docker-demo
+```
+
+---
+
+# ✅ **Step 3 — Create `main.tf`**
+
+Inside the folder, create this file:
+
+```hcl
+terraform {
+  required_providers {
+    docker = {
+      source = "kreuzwerker/docker"
+      version = "~> 3.0"
+    }
+  }
+}
+
+provider "docker" {}
+
+resource "docker_image" "nginx" {
+  name = "nginx:latest"
+}
+
+resource "docker_container" "nginx" {
+  name  = "my-nginx"
+  image = docker_image.nginx.latest
+  ports {
+    internal = 80
+    external = 8080
+  }
+}
+```
+
+**What this file does:**
+
+* Tells Terraform to use the Docker provider
+* Pulls the **nginx:latest** image
+* Starts a container named **my-nginx**
+* Exposes it on your computer at **[http://localhost:8080](http://localhost:8080)**
+
+---
+
+# ✅ **Step 4 — Initialize Terraform**
+
+Run:
+
+```bash
+terraform init
+```
+
+**What init does:**
+
+* Downloads the Docker provider plugin
+* Prepares your Terraform environment
+
+You only need to do this once per project.
+
+---
+
+# ✅ **Step 5 — Preview the Changes**
+
+Run:
+
+```bash
+terraform plan
+```
+
+**What plan does:**
+
+* Shows what Terraform *will do*
+* Should indicate:
+
+  * 1 image to create
+  * 1 container to create
+
+This step does NOT change your system.
+
+---
+
+# ✅ **Step 6 — Apply and Create the Container**
+
+Run:
+
+```bash
+terraform apply
+```
+
+Terraform will ask:
+
+```
+Do you want to perform these actions?
+```
+
+Type:
+
+```
+yes
+```
+
+**Terraform will then:**
+
+1. Pull the Nginx Docker image
+2. Start a container
+3. Expose Nginx on port **8080**
+
+---
+
+# ✅ **Step 7 — Test Your Container**
+
+Open your browser and go to:
+
+👉 **[http://localhost:8080](http://localhost:8080)**
+
+You should see the default Nginx welcome page.
+
+---
+
+# ✅ **Step 8 — Optional: Clean Up**
+
+To remove everything Terraform created:
+
+```bash
+terraform destroy
+```
+
+Type `yes` when prompted.
+
+This will delete:
+
+* The Docker container
+* The Docker image (if unused)
+
+---
+
+# 🎉 Summary
+
+You just used Terraform as an **infrastructure-as-code tool** to manage Docker resources locally:
+
+| Step    | What Happens                       |
+| ------- | ---------------------------------- |
+| init    | Downloads provider plugins         |
+| plan    | Shows what Terraform *will* create |
+| apply   | Creates image + container          |
+| destroy | Removes resources                  |
+
+---
+
+If you want, I can also show:
+✅ How to add variables
+✅ How to output container IP
+✅ How to run multiple containers
+Just ask!

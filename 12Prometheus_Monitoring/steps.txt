@@ -1,0 +1,40 @@
+
+
+From the `monitoring` folder:
+
+```bash
+docker compose down
+docker compose up
+```
+
+This reloads the updated config.
+
+---
+
+# ✅ **STEP 3 — Check that your Node app is actually running**
+
+Run:
+
+```bash
+node index.js
+```
+
+Then confirm these two URLs load in your Mac browser:
+
+```
+http://localhost:3000
+http://localhost:3000/metrics
+```
+
+If `/metrics` doesn’t show text → your Node app isn’t running.
+
+---
+
+# ✅ **STEP 4 — Check Prometheus Targets**
+
+Go to:
+
+```
+http://localhost:9090/targets
+```
+

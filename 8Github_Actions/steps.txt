@@ -1,0 +1,117 @@
+Below is everything you need to add to your **Node.js project** (`my-app/`) to automatically build a Docker image using GitHub Actions.
+
+---
+
+# ✅ 1. Create a `Dockerfile` in the root (`my-app/Dockerfile`)
+
+```dockerfile
+# Use official Node.js LTS image
+FROM node:18
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install --production
+
+# Copy the rest of the project
+COPY . .
+
+# Expose port (change if your app uses a different one)
+EXPOSE 3000
+
+# Start your app
+CMD ["node", "app.js"]
+```
+
+---
+
+# ✅ 2. Create the GitHub Actions workflow
+
+Create a folder and file:
+
+```
+my-app/.github/workflows/docker-build.yml
+```
+
+Add this content:
+
+```yaml
+name: Build Docker Image
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker Image
+        run: |
+          docker build -t my-node-app:latest .
+```
+
+This will automatically build a Docker image every time you push to the repo.
+
+---
+
+# (Optional) ✅ 3. Push the Built Image to Docker Hub
+
+### A. Add secrets in GitHub:
+
+Go to your repo → **Settings → Secrets → Actions → New repository secret**:
+
+* `DOCKER_USERNAME`
+* `DOCKER_PASSWORD` (Docker Hub token or password)
+
+### B. Modify workflow to push the image:
+
+Replace the last step with:
+
+```yaml
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and Push Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/my-node-app:latest
+```
+
+This will build and push your Node.js app image.
+
+---
+
+# 🎉 Done!
+
+Your Node.js project now:
+
+✔ Builds a Docker image automatically
+✔ Uses a proper Node.js Dockerfile
+✔ (Optionally) pushes to Docker Hub
+
+If you'd like, I can also help you:
+
+* add a `.dockerignore` file
+* use GitHub Container Registry (GHCR)
+* set up version/tag auto-tagging (e.g., `v1.0.3`)
+  Just tell me!
