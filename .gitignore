@@ -1,0 +1,201 @@
+# Generic template .gitignore for devops / multi-language projects
+
+# -------------------------------------
+# OS / Editor / Tooling
+# -------------------------------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Temporary files
+*.swp
+*~
+*.tmp
+*.temp
+*.log
+
+# Editor directories and files
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.code-workspace
+.project
+.classpath
+.settings/
+
+# -------------------------------------
+# Secrets / Environment
+# -------------------------------------
+# Environment files
+.env
+.env.*
+.env.local
+.env.*.local
+
+# PEM/Key files
+*.pem
+*.key
+*.crt
+
+# Sensitive generated files
+secrets.yml
+credentials.yml
+
+# -------------------------------------
+# Language / Runtime specific
+# -------------------------------------
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp
+.pnp.js
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-wheel-metadata/
+pip-log.txt
+.python-version
+.mypy_cache/
+.pytest_cache/
+
+# Java / JVM
+target/
+build/
+*.class
+*.jar
+*.war
+*.ear
+*.iml
+.idea/
+
+# Go
+bin/
+*.exe
+*.test
+*.out
+
+# Rust
+target/
+
+# Ruby
+*.gem
+.bundle/
+vendor/bundle
+.ruby-version
+.ruby-gemset
+log/
+tmp/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# PHP / Composer
+vendor/
+composer.phar
+
+# C/C++
+*.obj
+*.o
+*.a
+*.so
+*.dll
+*.exe
+
+# -------------------------------------
+# Build / Package artifacts
+# -------------------------------------
+dist/
+release/
+build/
+out/
+coverage/
+coverage-report/
+*.tgz
+*.zip
+*.tar.gz
+
+# Generated docs
+docs/_build/
+doc/build/
+
+# -------------------------------------
+# Containers / Orchestration / DevOps
+# -------------------------------------
+# Docker
+docker-compose.override.yml
+docker-compose.*.local.yml
+**/Dockerfile.*
+
+# Don't ignore Dockerfile or docker-compose.yml by default, only local overrides
+
+# Kubernetes
+.kube/
+*.kubeconfig
+kubeconfig
+.k8s-local/
+
+# Terraform
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+override.tf.json
+.terraform/
+# Keep .terraform.lock.hcl if you rely on provider pinning
+
+# Ansible
+*.retry
+.ansible/
+
+# Helm
+charts/*.tgz
+helm-debug.log
+
+# Vault, secrets managers
+.vault-token
+
+# CI / CD caches and artifacts
+coverage/
+*.cache
+buildkite/*
+.circleci/local/
+tmp_ci_artifacts/
+
+# -------------------------------------
+# Misc
+# -------------------------------------
+# Generated files from packaging / editors
+tags
+node-repl-history
+yarn.lock
+pnpm-lock.yaml
+
+# Ignore compiled static site outputs
+public/
+site/
+dist/
+
+# Ignore IDE keyrings / credential helpers
+*.keyring
